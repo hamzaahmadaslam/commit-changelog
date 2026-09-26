@@ -1,5 +1,5 @@
 commit-changelog: 14 commits in v1.2.0..HEAD (merge commits skipped)
-Model jev-1.13.0, 1 request, 4,413 input tokens (about $0.0002), threshold 0.8
+Model jev-1.13.0, 1 request, 4,413 input tokens, threshold 0.8
 
 listed 8   internal 4   review 2   (4 placed by their conventional-commit prefix, 10 asked)
 

@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { after, before, test } from "node:test";
 import { buildRepository, EXAMPLE_ARGS, exampleFetch, forgetOuterRepository, HISTORY, makeRoot } from "../examples/run.mjs";
+import * as classifyModule from "../src/classify.mjs";
 import { main, USAGE } from "../src/cli.mjs";
 import { fixtureFetch } from "../src/jev.mjs";
+import * as reportModule from "../src/report.mjs";
 
 globalThis.fetch = () => {
   throw new Error("Tests must not use the network.");
@@ -74,6 +76,34 @@ test("the example in examples/ reproduces report.txt, report.json and dry-run.tx
   const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8").replace(/\r\n/g, "\n");
   assert.ok(readme.includes(example("report.txt")), "the README shows examples/report.txt exactly");
   for (const output of [report, json, dry]) assert.ok(!(output.stdout + output.stderr).includes(KEY), "the key is never printed");
+});
+
+test("no price anywhere: every output gives token counts only, and the code holds no rate or dollar amount", async () => {
+  const env = { TYPESAFE_API_KEY: KEY };
+  const [text, json, dry, dryJson] = [
+    await run([repo, ...EXAMPLE_ARGS], { env, fetchImpl: exampleFetch().fetchImpl }),
+    await run([repo, ...EXAMPLE_ARGS, "--json"], { env, fetchImpl: exampleFetch().fetchImpl }),
+    await run([repo, ...EXAMPLE_ARGS, "--dry-run"]),
+    await run([repo, ...EXAMPLE_ARGS, "--dry-run", "--json"]),
+  ].map((output) => output.stdout);
+  assert.ok(text.includes("\nModel jev-1.13.0, 1 request, 4,413 input tokens, threshold 0.8\n"));
+  assert.ok(dry.includes("\n1 request to jev-latest, about 4,413 input tokens\n"));
+  for (const output of [text, json, dry, dryJson]) {
+    assert.ok(!output.includes("$"), "no dollar sign");
+    assert.doesNotMatch(output, /cost|price|usd|per million/i);
+  }
+  assert.deepEqual(Object.keys(JSON.parse(json).usage), ["requests", "input_tokens", "output_tokens"]);
+  assert.equal(JSON.parse(dryJson).estimated_input_tokens, 4413);
+  const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
+  assert.doesNotMatch(readme, /\$\s?\d|per million|^## Cost/im, "the README states no price");
+
+  for (const module of [classifyModule, reportModule]) {
+    assert.deepEqual(Object.keys(module).filter((name) => /price|cost|money/i.test(name)), []);
+  }
+  for (const name of readdirSync(new URL("../src/", import.meta.url))) {
+    const source = readFileSync(new URL(`../src/${name}`, import.meta.url), "utf8");
+    assert.doesNotMatch(source, /price|per million|dollar|_usd\b/i, `src/${name}`);
+  }
 });
 
 test("--dry-run prints the questions and a token estimate without a key and without a request", async () => {

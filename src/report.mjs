@@ -1,6 +1,6 @@
 // Formats results for people (the report, the dry run) and for programs (JSON). Every word printed comes from the
 // commits or from the fixed text in this file; Jev returns only probabilities.
-import { estimatePlan, PRICE_PER_MILLION, SECTIONS } from "./classify.mjs";
+import { estimatePlan, SECTIONS } from "./classify.mjs";
 import { SECTION_TITLES } from "./changelog.mjs";
 
 const REASONS = {
@@ -16,14 +16,6 @@ const LIST_LIMIT = 20;
 const count = (n) => n.toLocaleString("en-US");
 const plural = (n, word) => `${count(n)} ${word}${n === 1 ? "" : "s"}`;
 const p2 = (value) => value.toFixed(2);
-const round6 = (value) => Math.round(value * 1e6) / 1e6;
-
-/** Dollars, with enough decimals to show a cost that is usually a fraction of a cent. */
-export function money(cost) {
-  if (cost === 0) return "$0";
-  if (cost < 0.0001) return "under $0.0001";
-  return cost < 0.01 ? `$${cost.toFixed(4)}` : `$${cost.toFixed(2)}`;
-}
 
 /** "in v1.2.0..HEAD", or "up to HEAD (no tag before it)" when the range starts at the first commit. */
 export function describeRange(range) {
@@ -51,10 +43,9 @@ function header(result, meta) {
   const lines = [`commit-changelog: ${plural(summary.commits, "commit")} ${describeRange(meta.range)} (merge commits skipped)`];
   if (!summary.commits) return lines;
   if (usage.requests) {
-    const cost = (usage.input_tokens * PRICE_PER_MILLION) / 1e6;
     lines.push(
-      `Model ${result.model}, ${plural(usage.requests, "request")}, ${count(usage.input_tokens)} input tokens ` +
-        `(about ${money(cost)}), threshold ${result.threshold}`,
+      `Model ${result.model}, ${plural(usage.requests, "request")}, ${count(usage.input_tokens)} input tokens, ` +
+        `threshold ${result.threshold}`,
     );
   } else if (summary.asked === 0) {
     lines.push("No request was sent to TypeSafe: no commit needed Jev.");
@@ -131,7 +122,6 @@ function rangeJson(range) {
 
 /** The report as JSON: the range, the section, every commit with its outcome and the raw probabilities. */
 export function toJson(result, meta) {
-  const cost = (result.usage.input_tokens * PRICE_PER_MILLION) / 1e6;
   return {
     tool: "commit-changelog",
     version: meta.version,
@@ -143,7 +133,7 @@ export function toJson(result, meta) {
     include_internal: meta.includeInternal,
     model: result.model,
     summary: result.summary,
-    usage: { ...result.usage, estimated_cost_usd: round6(cost) },
+    usage: result.usage,
     section: meta.section.text,
     written: meta.written ? meta.writeFile : null,
     commits: result.entries.map(commitJson),
@@ -183,11 +173,7 @@ export function formatDryRun(plan, meta) {
     lines.push("No request would be sent: no commit needs Jev.");
     return `${lines.join("\n")}\n`;
   }
-  lines.push(
-    `${plural(plan.requests.length, "request")} to ${meta.model}, about ${count(estimate.tokens)} input tokens ` +
-      `(${money(estimate.cost)} at $${PRICE_PER_MILLION} per million)`,
-    "",
-  );
+  lines.push(`${plural(plan.requests.length, "request")} to ${meta.model}, about ${count(estimate.tokens)} input tokens`, "");
   const [request] = plan.requests;
   const [target] = request.targets;
   lines.push(`Each commit sent gets two questions. For ${target.entry.commit.short}, which is \`commits[${target.at}]\` in its request:`);
@@ -218,7 +204,6 @@ export function dryRunJson(plan, meta) {
       requests: plan.requests.length,
     },
     estimated_input_tokens: estimate.tokens,
-    estimated_cost_usd: round6(estimate.cost),
     commits: plan.entries.map((entry) => ({
       hash: entry.commit.hash,
       short: entry.commit.short,

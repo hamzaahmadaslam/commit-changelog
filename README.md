@@ -129,7 +129,7 @@ report format. Your numbers will differ. `node examples/run.mjs` prints this rep
 
 ```text
 commit-changelog: 14 commits in v1.2.0..HEAD (merge commits skipped)
-Model jev-1.13.0, 1 request, 4,413 input tokens (about $0.0002), threshold 0.8
+Model jev-1.13.0, 1 request, 4,413 input tokens, threshold 0.8
 
 listed 8   internal 4   review 2   (4 placed by their conventional-commit prefix, 10 asked)
 
@@ -212,20 +212,22 @@ network requests, for telemetry, updates or anything else.
 - Read the section and the review list before you release, and check a sample of placements on your own history
   before you rely on a threshold.
 
-## Cost
+## Token use
 
-TypeSafe charges $0.042 per million input tokens for jev-1.13; output tokens are free. The two questions add about
-400 tokens for every commit sent, so most of the cost is the questions, and commits with a conventional-commit
-prefix cost nothing. By the tool's own estimate (four characters per token):
+The input tokens of a request are its state (the first line, message body and changed file names of each commit
+sent) and its questions. The two questions add about 400 tokens for every commit sent, so most of the input is the
+questions. Commits with a conventional-commit prefix are never sent, so they add no tokens. By the tool's own
+estimate (four characters per token):
 
-| Run                                                     | Requests | Input tokens   | Cost          |
-| ------------------------------------------------------- | -------- | -------------- | ------------- |
-| The example: 10 of its 14 commits sent                  | 1        | about 4,400    | under $0.001  |
-| 100 commits without a body, 3 files each                | 5        | about 45,000   | about $0.002  |
-| 500 commits with a short body, 3 files each             | 25       | about 250,000  | about $0.01   |
-| 1,000 commits with a longer body, 5 files each          | 50       | about 570,000  | about $0.02   |
+| Run                                                     | Requests | Input tokens   |
+| ------------------------------------------------------- | -------- | -------------- |
+| The example: 10 of its 14 commits sent                  | 1        | about 4,400    |
+| 100 commits without a body, 3 files each                | 5        | about 45,000   |
+| 500 commits with a short body, 3 files each             | 25       | about 250,000  |
+| 1,000 commits with a longer body, 5 files each          | 50       | about 570,000  |
 
-`--dry-run` prints the estimate for your own range before you spend anything.
+`--dry-run` prints the estimate for your own range before anything is sent. After a run, the report prints the input
+tokens TypeSafe counted.
 
 ## License
 

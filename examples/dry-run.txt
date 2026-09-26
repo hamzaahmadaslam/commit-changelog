@@ -18,7 +18,7 @@ Dry run: nothing was sent to TypeSafe and nothing was written.
     6319752  Stream rows while exporting instead of loading every invoice first
     6eafc7c  Handle invoices without line items
 
-1 request to jev-latest, about 4,413 input tokens ($0.0002 at $0.042 per million)
+1 request to jev-latest, about 4,413 input tokens
 
 Each commit sent gets two questions. For 5242ef4, which is `commits[0]` in its request:
   c0_section (choice: added, changed, deprecated, removed, fixed, security, internal)
