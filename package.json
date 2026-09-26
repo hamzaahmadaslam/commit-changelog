@@ -1,0 +1,39 @@
+{
+  "name": "commit-changelog",
+  "version": "1.0.0",
+  "description": "Turns free-form git commits into a Keep a Changelog section: each commit's own first line, placed by its conventional-commit prefix or by TypeSafe's Jev model, with unsure commits listed for review.",
+  "type": "module",
+  "bin": {
+    "commit-changelog": "bin/commit-changelog.mjs"
+  },
+  "files": [
+    "bin",
+    "src"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": [
+    "changelog",
+    "keep-a-changelog",
+    "git",
+    "commits",
+    "release-notes",
+    "cli",
+    "typesafe",
+    "jev"
+  ],
+  "author": "Hamza Ahmad Aslam (https://hamzaahmadaslam.com)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hamzaahmadaslam/commit-changelog.git"
+  },
+  "homepage": "https://github.com/hamzaahmadaslam/commit-changelog#readme",
+  "bugs": {
+    "url": "https://github.com/hamzaahmadaslam/commit-changelog/issues"
+  }
+}

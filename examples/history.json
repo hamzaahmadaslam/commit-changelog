@@ -1,0 +1,27 @@
+{
+  "note": "A made-up history of a small invoice export tool, written for this example: no real project, person or data. examples/run.mjs turns it into a throwaway git repository, one commit per entry. Each listed file gets one more line, so every commit changes the files it names.",
+  "commits": [
+    { "message": "Initial commit", "files": ["README.md", "package.json", "src/cli.js"] },
+    { "message": "Add the export command", "files": ["src/cli.js", "src/export.js"], "tag": "v1.2.0" },
+    { "message": "feat(export): add a --since option", "files": ["src/cli.js", "src/export.js", "test/export.test.js"] },
+    {
+      "message": "Stop the CSV export from dropping the last row\n\nThe writer closed the stream before the final row was flushed, so every export lost its last invoice.",
+      "files": ["src/csv.js", "test/csv.test.js"]
+    },
+    { "message": "docs: explain the config file in the README", "files": ["README.md"] },
+    { "message": "Read settings from invoice-export.json when it exists", "files": ["src/cli.js", "src/config.js", "test/config.test.js"] },
+    { "message": "Refactor the date helpers", "files": ["src/dates.js", "src/export.js"] },
+    {
+      "message": "Escape formula characters in CSV cells\n\nCells that start with =, +, - or @ get a leading quote, so spreadsheet apps show them as text instead of running them as formulas.",
+      "files": ["src/csv.js", "test/csv.test.js"]
+    },
+    { "message": "fix: show a clear error when the output folder is missing", "files": ["src/export.js"] },
+    { "message": "Tweak the cache", "files": ["src/cache.js"] },
+    { "message": "Drop support for Node 18", "files": [".github/workflows/ci.yml", "package.json"] },
+    { "message": "Deprecate the --format flag in favour of --output-format", "files": ["README.md", "src/cli.js"] },
+    { "message": "Update test fixtures", "files": ["test/fixtures/invoices.csv"] },
+    { "message": "chore: bump eslint to 9.12.0", "files": ["package-lock.json", "package.json"] },
+    { "message": "Stream rows while exporting instead of loading every invoice first", "files": ["src/csv.js", "src/export.js"] },
+    { "message": "Handle invoices without line items", "files": ["src/export.js", "test/export.test.js"] }
+  ]
+}

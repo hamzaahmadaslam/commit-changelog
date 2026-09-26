@@ -1,0 +1,16 @@
+{
+  "note": "Hand-written answers for the commits in history.json that have no conventional-commit prefix, used by the tests and by run.mjs. They were not produced by TypeSafe; they show the report format. section holds the choice probabilities (the rest is 0), users the yes probability for affecting users.",
+  "model": "jev-1.13.0",
+  "answers": {
+    "Stop the CSV export from dropping the last row": { "section": { "fixed": 0.94, "changed": 0.04, "internal": 0.02 }, "users": 0.95 },
+    "Read settings from invoice-export.json when it exists": { "section": { "added": 0.88, "changed": 0.1, "internal": 0.02 }, "users": 0.93 },
+    "Refactor the date helpers": { "section": { "internal": 0.95, "changed": 0.05 }, "users": 0.06 },
+    "Escape formula characters in CSV cells": { "section": { "security": 0.9, "fixed": 0.08, "changed": 0.02 }, "users": 0.91 },
+    "Tweak the cache": { "section": { "changed": 0.46, "fixed": 0.29, "internal": 0.19, "added": 0.06 }, "users": 0.58 },
+    "Drop support for Node 18": { "section": { "removed": 0.9, "changed": 0.08, "internal": 0.02 }, "users": 0.92 },
+    "Deprecate the --format flag in favour of --output-format": { "section": { "deprecated": 0.93, "changed": 0.06, "removed": 0.01 }, "users": 0.96 },
+    "Update test fixtures": { "section": { "internal": 0.96, "fixed": 0.04 }, "users": 0.03 },
+    "Stream rows while exporting instead of loading every invoice first": { "section": { "changed": 0.87, "fixed": 0.08, "internal": 0.05 }, "users": 0.86 },
+    "Handle invoices without line items": { "section": { "fixed": 0.62, "added": 0.3, "changed": 0.08 }, "users": 0.9 }
+  }
+}

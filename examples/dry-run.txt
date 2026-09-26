@@ -1,0 +1,29 @@
+Dry run: nothing was sent to TypeSafe and nothing was written.
+
+14 commits in v1.2.0..HEAD (merge commits skipped)
+  4 placed by their conventional-commit prefix:
+    4cae6b7  Added     feat(export): add a --since option
+    fcb0fb2  Internal  docs: explain the config file in the README
+    7d75b14  Fixed     fix: show a clear error when the output folder is missing
+    21b2342  Internal  chore: bump eslint to 9.12.0
+  10 to ask Jev:
+    5242ef4  Stop the CSV export from dropping the last row
+    e5091cb  Read settings from invoice-export.json when it exists
+    52545a8  Refactor the date helpers
+    3b315ac  Escape formula characters in CSV cells
+    fbe5098  Tweak the cache
+    50d7ce8  Drop support for Node 18
+    500ed5d  Deprecate the --format flag in favour of --output-format
+    46bcc74  Update test fixtures
+    6319752  Stream rows while exporting instead of loading every invoice first
+    6eafc7c  Handle invoices without line items
+
+1 request to jev-latest, about 4,413 input tokens ($0.0002 at $0.042 per million)
+
+Each commit sent gets two questions. For 5242ef4, which is `commits[0]` in its request:
+  c0_section (choice: added, changed, deprecated, removed, fixed, security, internal)
+    `commits[0]` is one commit from the history of a software project: its subject line, its message body when it has one, and the names of the files it changed. In which section of the project's changelog does this change belong?
+  c0_users (noul)
+    Does the change in `commits[0]` affect the people who use the software, rather than only the people who develop it?
+
+Run with --dry-run --json to see every request body.

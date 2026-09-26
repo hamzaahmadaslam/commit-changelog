@@ -1,0 +1,332 @@
+{
+  "tool": "commit-changelog",
+  "version": "1.0.0",
+  "range": {
+    "from": "v1.2.0",
+    "to": "HEAD",
+    "from_commit": "936182aafecda084461e749695eaec88a4fee0d3",
+    "to_commit": "6eafc7c68fbb3b3b920ba87f8b45f8806a973396",
+    "from_source": "last_tag"
+  },
+  "label": "1.3.0",
+  "date": "2026-10-01",
+  "threshold": 0.8,
+  "batch": 20,
+  "include_internal": false,
+  "model": "jev-1.13.0",
+  "summary": {
+    "commits": 14,
+    "listed": 8,
+    "internal": 4,
+    "review": 2,
+    "by_prefix": 4,
+    "asked": 10
+  },
+  "usage": {
+    "requests": 1,
+    "input_tokens": 4413,
+    "output_tokens": 0,
+    "estimated_cost_usd": 0.000185
+  },
+  "section": "## [1.3.0] - 2026-10-01\n\n### Added\n\n- feat(export): add a --since option\n- Read settings from invoice-export.json when it exists\n\n### Changed\n\n- Stream rows while exporting instead of loading every invoice first\n\n### Deprecated\n\n- Deprecate the --format flag in favour of --output-format\n\n### Removed\n\n- Drop support for Node 18\n\n### Fixed\n\n- Stop the CSV export from dropping the last row\n- fix: show a clear error when the output folder is missing\n\n### Security\n\n- Escape formula characters in CSV cells\n",
+  "written": null,
+  "commits": [
+    {
+      "hash": "4cae6b724df6b4b309554235021c1b3aa736f1da",
+      "short": "4cae6b7",
+      "first_line": "feat(export): add a --since option",
+      "files_changed": 3,
+      "decided_by": "prefix",
+      "prefix": {
+        "type": "feat",
+        "scope": "export",
+        "breaking": false
+      },
+      "outcome": "listed",
+      "section": "added",
+      "reasons": [],
+      "section_probabilities": null,
+      "section_confidence": null,
+      "affects_users": null
+    },
+    {
+      "hash": "5242ef4ee0d1745d40fbfd3936444949c8e1e8fa",
+      "short": "5242ef4",
+      "first_line": "Stop the CSV export from dropping the last row",
+      "files_changed": 2,
+      "decided_by": "jev",
+      "prefix": null,
+      "outcome": "listed",
+      "section": "fixed",
+      "reasons": [],
+      "section_probabilities": {
+        "added": 0,
+        "changed": 0.04,
+        "deprecated": 0,
+        "removed": 0,
+        "fixed": 0.94,
+        "security": 0,
+        "internal": 0.02
+      },
+      "section_confidence": 0.93,
+      "affects_users": 0.95
+    },
+    {
+      "hash": "fcb0fb2567950ad908d02364d87a63b1ecfaeea3",
+      "short": "fcb0fb2",
+      "first_line": "docs: explain the config file in the README",
+      "files_changed": 1,
+      "decided_by": "prefix",
+      "prefix": {
+        "type": "docs",
+        "scope": null,
+        "breaking": false
+      },
+      "outcome": "internal",
+      "section": "internal",
+      "reasons": [],
+      "section_probabilities": null,
+      "section_confidence": null,
+      "affects_users": null
+    },
+    {
+      "hash": "e5091cb0f6e17f337b0d870c14f487e3fcdaa62b",
+      "short": "e5091cb",
+      "first_line": "Read settings from invoice-export.json when it exists",
+      "files_changed": 3,
+      "decided_by": "jev",
+      "prefix": null,
+      "outcome": "listed",
+      "section": "added",
+      "reasons": [],
+      "section_probabilities": {
+        "added": 0.88,
+        "changed": 0.1,
+        "deprecated": 0,
+        "removed": 0,
+        "fixed": 0,
+        "security": 0,
+        "internal": 0.02
+      },
+      "section_confidence": 0.86,
+      "affects_users": 0.93
+    },
+    {
+      "hash": "52545a8b1695f54e8a7f9b8dbe3b9c7ba6e4266c",
+      "short": "52545a8",
+      "first_line": "Refactor the date helpers",
+      "files_changed": 2,
+      "decided_by": "jev",
+      "prefix": null,
+      "outcome": "internal",
+      "section": "internal",
+      "reasons": [],
+      "section_probabilities": {
+        "added": 0,
+        "changed": 0.05,
+        "deprecated": 0,
+        "removed": 0,
+        "fixed": 0,
+        "security": 0,
+        "internal": 0.95
+      },
+      "section_confidence": 0.94,
+      "affects_users": 0.06
+    },
+    {
+      "hash": "3b315ac6c420e581567dcfcfebdeeb298f33ebbe",
+      "short": "3b315ac",
+      "first_line": "Escape formula characters in CSV cells",
+      "files_changed": 2,
+      "decided_by": "jev",
+      "prefix": null,
+      "outcome": "listed",
+      "section": "security",
+      "reasons": [],
+      "section_probabilities": {
+        "added": 0,
+        "changed": 0.02,
+        "deprecated": 0,
+        "removed": 0,
+        "fixed": 0.08,
+        "security": 0.9,
+        "internal": 0
+      },
+      "section_confidence": 0.88,
+      "affects_users": 0.91
+    },
+    {
+      "hash": "7d75b1455e167debc30cf86ec94f187356539916",
+      "short": "7d75b14",
+      "first_line": "fix: show a clear error when the output folder is missing",
+      "files_changed": 1,
+      "decided_by": "prefix",
+      "prefix": {
+        "type": "fix",
+        "scope": null,
+        "breaking": false
+      },
+      "outcome": "listed",
+      "section": "fixed",
+      "reasons": [],
+      "section_probabilities": null,
+      "section_confidence": null,
+      "affects_users": null
+    },
+    {
+      "hash": "fbe5098d45d915f4ebb4074423e4b83be3799ccb",
+      "short": "fbe5098",
+      "first_line": "Tweak the cache",
+      "files_changed": 1,
+      "decided_by": "jev",
+      "prefix": null,
+      "outcome": "review",
+      "section": "changed",
+      "reasons": [
+        "unsure_section",
+        "unsure_users"
+      ],
+      "section_probabilities": {
+        "added": 0.06,
+        "changed": 0.46,
+        "deprecated": 0,
+        "removed": 0,
+        "fixed": 0.29,
+        "security": 0,
+        "internal": 0.19
+      },
+      "section_confidence": 0.37,
+      "affects_users": 0.58
+    },
+    {
+      "hash": "50d7ce828ba5c83770bb243fe8368bcd3e96b7ec",
+      "short": "50d7ce8",
+      "first_line": "Drop support for Node 18",
+      "files_changed": 2,
+      "decided_by": "jev",
+      "prefix": null,
+      "outcome": "listed",
+      "section": "removed",
+      "reasons": [],
+      "section_probabilities": {
+        "added": 0,
+        "changed": 0.08,
+        "deprecated": 0,
+        "removed": 0.9,
+        "fixed": 0,
+        "security": 0,
+        "internal": 0.02
+      },
+      "section_confidence": 0.88,
+      "affects_users": 0.92
+    },
+    {
+      "hash": "500ed5d599edae55489217ad7dc4beeb1a596a73",
+      "short": "500ed5d",
+      "first_line": "Deprecate the --format flag in favour of --output-format",
+      "files_changed": 2,
+      "decided_by": "jev",
+      "prefix": null,
+      "outcome": "listed",
+      "section": "deprecated",
+      "reasons": [],
+      "section_probabilities": {
+        "added": 0,
+        "changed": 0.06,
+        "deprecated": 0.93,
+        "removed": 0.01,
+        "fixed": 0,
+        "security": 0,
+        "internal": 0
+      },
+      "section_confidence": 0.92,
+      "affects_users": 0.96
+    },
+    {
+      "hash": "46bcc742e68f02df3abafc4eb6adeb49c55f2be8",
+      "short": "46bcc74",
+      "first_line": "Update test fixtures",
+      "files_changed": 1,
+      "decided_by": "jev",
+      "prefix": null,
+      "outcome": "internal",
+      "section": "internal",
+      "reasons": [],
+      "section_probabilities": {
+        "added": 0,
+        "changed": 0,
+        "deprecated": 0,
+        "removed": 0,
+        "fixed": 0.04,
+        "security": 0,
+        "internal": 0.96
+      },
+      "section_confidence": 0.95,
+      "affects_users": 0.03
+    },
+    {
+      "hash": "21b23428f8d7d05484d6fc118cbff2afe578d9ff",
+      "short": "21b2342",
+      "first_line": "chore: bump eslint to 9.12.0",
+      "files_changed": 2,
+      "decided_by": "prefix",
+      "prefix": {
+        "type": "chore",
+        "scope": null,
+        "breaking": false
+      },
+      "outcome": "internal",
+      "section": "internal",
+      "reasons": [],
+      "section_probabilities": null,
+      "section_confidence": null,
+      "affects_users": null
+    },
+    {
+      "hash": "63197521c42131f7dbc61be1c67b95a262ee3b43",
+      "short": "6319752",
+      "first_line": "Stream rows while exporting instead of loading every invoice first",
+      "files_changed": 2,
+      "decided_by": "jev",
+      "prefix": null,
+      "outcome": "listed",
+      "section": "changed",
+      "reasons": [],
+      "section_probabilities": {
+        "added": 0,
+        "changed": 0.87,
+        "deprecated": 0,
+        "removed": 0,
+        "fixed": 0.08,
+        "security": 0,
+        "internal": 0.05
+      },
+      "section_confidence": 0.85,
+      "affects_users": 0.86
+    },
+    {
+      "hash": "6eafc7c68fbb3b3b920ba87f8b45f8806a973396",
+      "short": "6eafc7c",
+      "first_line": "Handle invoices without line items",
+      "files_changed": 2,
+      "decided_by": "jev",
+      "prefix": null,
+      "outcome": "review",
+      "section": "fixed",
+      "reasons": [
+        "unsure_section"
+      ],
+      "section_probabilities": {
+        "added": 0.3,
+        "changed": 0.08,
+        "deprecated": 0,
+        "removed": 0,
+        "fixed": 0.62,
+        "security": 0,
+        "internal": 0
+      },
+      "section_confidence": 0.56,
+      "affects_users": 0.9
+    }
+  ]
+}
