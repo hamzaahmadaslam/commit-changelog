@@ -60,6 +60,14 @@ test("the section: Keep a Changelog order, first lines copied exactly, Internal 
   });
 });
 
+test("the section of a very long history lists every commit without overflowing the stack", () => {
+  const many = Array.from({ length: 200_000 }, (_, i) => entry(`fix: change ${i + 1}`, "listed", "fixed"));
+  const { text, entries } = buildSection(many, { label: "1.3.0", date: "2026-10-01" });
+  assert.equal(entries, 200_000);
+  assert.ok(text.startsWith("## [1.3.0] - 2026-10-01\n\n### Fixed\n\n- fix: change 1\n- fix: change 2\n"));
+  assert.ok(text.endsWith("\n- fix: change 200000\n"));
+});
+
 const SECTION = "## [1.3.0] - 2026-10-01\n\n### Fixed\n\n- Stop dropping the last row\n";
 const KEEP_A_CHANGELOG = [
   "# Changelog",

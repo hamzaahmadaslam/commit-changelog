@@ -189,7 +189,7 @@ test("a commit without a message goes to review without being sent, and the exit
   assert.match(text.stdout, /\n {2}[0-9a-f]{7} {2}\(no message\)\n {6}the commit has no message\n/);
 });
 
-test("--write adds the section above the older releases, creates a missing file, and never writes twice", async () => {
+test("--write adds the section above the older releases, creates a missing file, and never writes twice or into nowhere", async () => {
   const file = path.join(root, "CHANGELOG.md");
   const fetchImpl = () => exampleFetch().fetchImpl;
   const env = { TYPESAFE_API_KEY: KEY };
@@ -224,6 +224,15 @@ test("--write adds the section above the older releases, creates a missing file,
   assert.equal(again.stderr, "commit-changelog: The changelog already has a section for 1.3.0. Nothing was written.\n");
   assert.equal(counted.calls.length, 0);
   assert.equal(readFileSync(file, "utf8"), after);
+
+  // A new file in a folder that does not exist: exit 2 before anything is sent, so no tokens are spent on it.
+  const nowhere = path.join(root, "no-such-folder", "CHANGELOG.md");
+  const unsent = exampleFetch();
+  const missing = await run([repo, ...EXAMPLE_ARGS, "--write", nowhere], { env, fetchImpl: unsent.fetchImpl });
+  assert.equal(missing.code, 2);
+  assert.equal(missing.stderr, `commit-changelog: Cannot write ${nowhere}: the folder ${path.dirname(nowhere)} does not exist.\n`);
+  assert.equal(unsent.calls.length, 0);
+  assert.equal(existsSync(path.dirname(nowhere)), false);
 });
 
 test("usage errors, bad refs and a missing key exit 2 with one plain line and no stack trace", async () => {
@@ -244,7 +253,7 @@ test("usage errors, bad refs and a missing key exit 2 with one plain line and no
     [[path.join(root, "a-file.txt")], /a-file\.txt is not a folder\./],
     [[repo, "--from=--output=pwned.txt"], '--from must be a tag, branch or commit such as v1.2.0 or HEAD, not "--output=pwned.txt".'],
     [[repo, "--to", "v9.9.9"], 'Cannot find "v9.9.9" (--to) in this repository.'],
-    [[repo], /^TYPESAFE_API_KEY is not set, and Jev has to be asked about 10 commits without a conventional-commit prefix\./],
+    [[repo], /^TYPESAFE_API_KEY is not set, and Jev has to be asked about 10 commits not placed by a conventional-commit prefix\./],
   ];
   for (const [args, expected] of cases) {
     const { code, stdout, stderr } = await run(args, { env: { TYPESAFE_API_KEY: "  " } });
@@ -270,4 +279,53 @@ test("--help, --version, the default date, and the repository defaulting to the 
   assert.match(dated.stdout, /^commit-changelog: 14 commits in v1\.2\.0\.\.HEAD/);
   assert.ok(dated.stdout.includes("\n## [2.0.0] - 2026-10-01\n\n### Added\n\n- feat(export): add a --since option\n\n### Fixed\n\n"));
   assert.match(dated.stdout, /listed 12 {3}internal 2 {3}review 0/);
+});
+
+test("on a terminal, stderr shows the progress, and an error after it starts on a line of its own", async () => {
+  const terminal = (onWrite = () => {}) => {
+    const stream = {
+      isTTY: true,
+      text: "",
+      write: (text) => {
+        stream.text += text;
+        onWrite();
+      },
+    };
+    return stream;
+  };
+  const quiet = { write: () => {} };
+  const env = { TYPESAFE_API_KEY: KEY };
+
+  const finished = terminal();
+  await main([repo], { env, stdout: quiet, stderr: finished, fetchImpl: exampleFetch().fetchImpl });
+  assert.equal(finished.text, "\rasked 1 of 1 request\n");
+
+  // Two requests: the second one is refused, but only once the first one's progress is on the screen.
+  let shown;
+  const progressShown = new Promise((resolve) => {
+    shown = resolve;
+  });
+  const { fetchImpl } = fixtureFetch(async (body, call) => {
+    if (call === 1) return { model: "jev-1.13.0", answers: {}, usage: { input_tokens: 1000, output_tokens: 0 } };
+    await progressShown;
+    return 401;
+  });
+  const failed = terminal(() => shown());
+  assert.equal(await main([repo, "--batch", "5"], { env, stdout: quiet, stderr: failed, fetchImpl }), 2);
+  assert.equal(failed.text, "\rasked 1 of 2 requests\ncommit-changelog: TypeSafe error: the API key was refused\n");
+});
+
+test("a very long history: the dry run lists the first commits and counts the rest without overflowing the stack", () => {
+  const commits = Array.from({ length: 200_000 }, (_, i) => ({
+    hash: "a".repeat(40),
+    short: "aaaaaaa",
+    firstLine: `fix: change ${i + 1}`,
+    body: "",
+    files: [],
+  }));
+  const plan = classifyModule.planCommits(commits);
+  const text = reportModule.formatDryRun(plan, { range: { fromSource: "none", to: "HEAD" }, model: "jev-latest" });
+  assert.ok(text.includes("\n  200,000 placed by their conventional-commit prefix:\n    aaaaaaa  Fixed  fix: change 1\n"));
+  assert.ok(text.includes("\n    aaaaaaa  Fixed  fix: change 20\n    and 199,980 more commits\n"));
+  assert.ok(text.endsWith("\nNo request would be sent: no commit needs Jev.\n"));
 });

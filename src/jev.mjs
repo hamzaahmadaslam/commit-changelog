@@ -16,9 +16,9 @@ export class JevError extends Error {
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
- * Asks Jev the `questions` about `state`. Retries 429 and 529 up to `retries` times with exponential backoff
- * (honouring retry-after), times out each attempt after `timeoutMs`, and throws a JevError with a plain message
- * otherwise. `fetchImpl` is injectable so tests never touch the network.
+ * Asks Jev the `questions` about `state`. Retries 429, 529, timeouts and network errors up to `retries` times with
+ * exponential backoff (honouring retry-after on 429 and 529), times out each attempt after `timeoutMs`, and throws a
+ * JevError with a plain message otherwise. `fetchImpl` is injectable so tests never touch the network.
  */
 export async function askJev(state, questions, options = {}) {
   const {
@@ -49,7 +49,14 @@ export async function askJev(state, questions, options = {}) {
       throw new JevError(`Could not reach TypeSafe: ${error?.name === "TimeoutError" ? "timed out" : error?.message}`, 0);
     }
     if (res.ok) {
-      const data = await res.json();
+      let data;
+      try {
+        data = await res.json();
+      } catch (error) {
+        // Not JSON (such as a proxy's HTML page), or the connection was lost while the answer was read.
+        const reason = error?.name === "TimeoutError" ? "timed out" : error?.message;
+        throw new JevError(`Could not read TypeSafe's answer: ${reason}`, res.status);
+      }
       if (!data || typeof data.answers !== "object") throw new JevError("TypeSafe answered without answers.", res.status);
       return data;
     }
@@ -73,7 +80,7 @@ export async function askJev(state, questions, options = {}) {
   }
 }
 
-/** Question helpers (the shapes in reference/typesafe/api.md). */
+/** Question helpers for the noul, choice and score question types. */
 export const noul = (instructions, criteria) => ({ type: "noul", instructions, ...(criteria ? { criteria } : {}) });
 export const choice = (instructions, options) => ({ type: "choice", instructions, criteria: options });
 export const score = (instructions, levels) => ({ type: "score", instructions, criteria: levels });

@@ -1,6 +1,7 @@
 // Assembles a Keep a Changelog 1.1.0 section from the placed commits and adds it to a changelog file. Every entry
 // is a commit's own first line, copied as it is. Adding the section to a file changes nothing else in the file.
 import { readFileSync, statSync, writeFileSync } from "node:fs";
+import path from "node:path";
 import { SECTIONS } from "./classify.mjs";
 import { UserError } from "./errors.mjs";
 
@@ -44,7 +45,9 @@ export function buildSection(entries, { label = UNRELEASED, date, includeInterna
   let count = 0;
   for (const section of SECTIONS) {
     if (!groups[section].length) continue;
-    lines.push("", `### ${SECTION_TITLES[section]}`, "", ...groups[section].map((line) => `- ${line}`));
+    lines.push("", `### ${SECTION_TITLES[section]}`, "");
+    // One push per entry: spreading a long history into push() overflows the call stack.
+    for (const line of groups[section]) lines.push(`- ${line}`);
     count += groups[section].length;
   }
   return { text: count ? `${lines.join("\n")}\n` : null, entries: count };
@@ -134,10 +137,20 @@ function readChangelog(file) {
   }
 }
 
-/** Throws the UserError --write would end with, before anything is sent: an unreadable file, or the label already there. */
+/**
+ * Throws the UserError --write would end with, before anything is sent: an unreadable file, a missing folder for a
+ * new file, or the label already there.
+ */
 export function checkChangelog(file, label) {
   const existing = readChangelog(file);
-  if (existing !== null) insertSection(existing, "", label);
+  if (existing !== null) {
+    insertSection(existing, "", label);
+    return;
+  }
+  const folder = path.dirname(file);
+  if (!statSync(folder, { throwIfNoEntry: false })?.isDirectory()) {
+    throw new UserError(`Cannot write ${file}: the folder ${folder} does not exist.`);
+  }
 }
 
 /**

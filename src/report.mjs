@@ -52,8 +52,8 @@ function header(result, meta) {
   }
   lines.push(
     "",
-    `listed ${summary.listed}   internal ${summary.internal}   review ${summary.review}` +
-      `   (${summary.by_prefix} placed by their conventional-commit prefix, ${summary.asked} asked)`,
+    `listed ${count(summary.listed)}   internal ${count(summary.internal)}   review ${count(summary.review)}` +
+      `   (${count(summary.by_prefix)} placed by their conventional-commit prefix, ${count(summary.asked)} asked)`,
   );
   return lines;
 }
@@ -151,7 +151,8 @@ export function formatDryRun(plan, meta) {
     "",
     `${plural(plan.entries.length, "commit")} ${describeRange(meta.range)} (merge commits skipped)`,
   ];
-  const width = Math.max(0, ...byPrefix.map((entry) => SECTION_TITLES[entry.section].length));
+  // Only the rows that are printed: spreading every commit of a long history into Math.max overflows the call stack.
+  const width = Math.max(0, ...byPrefix.slice(0, LIST_LIMIT).map((entry) => SECTION_TITLES[entry.section].length));
   const list = (entries, show) => {
     for (const entry of entries.slice(0, LIST_LIMIT)) lines.push(`    ${entry.commit.short}  ${show(entry)}`);
     if (entries.length > LIST_LIMIT) lines.push(`    and ${plural(entries.length - LIST_LIMIT, "more commit")}`);

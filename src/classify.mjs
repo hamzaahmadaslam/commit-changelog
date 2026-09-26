@@ -215,7 +215,7 @@ export function summarize(entries) {
  * Sends every request in the plan (four at a time) and places every commit:
  * { model, threshold, entries: [{ commit, decidedBy, prefix, outcome, section, reasons, answer }], summary, usage }.
  * Entries are in history order. A plan without requests makes no call and needs no key. Any TypeSafe error
- * (missing key, 401, 422, 429 or 529 after retries, timeout) stops the run with a JevError.
+ * (missing key, 401, 422, or 429, 529, a timeout or a network error after retries) stops the run with a JevError.
  */
 export async function runPlan(plan, options = {}) {
   const {

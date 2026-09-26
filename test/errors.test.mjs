@@ -84,6 +84,11 @@ test("a request that takes too long stops with a plain timeout message", async (
   assert.equal(calls, 1);
 });
 
+test("an answer that is not JSON, such as a proxy's sign-in page, stops with a plain message", async () => {
+  const page = async () => new Response("<html>Sign in to the network</html>", { status: 200, headers: { "content-type": "text/html" } });
+  await assert.rejects(runPlan(plan, { apiKey: "test-key", fetchImpl: page }), jevError(200, /^Could not read TypeSafe's answer: /));
+});
+
 test("an answer that is missing or malformed sends the commit to review, never to a section", async () => {
   const broken = fixtureFetch(() => ({
     model: "jev-1.13.0",

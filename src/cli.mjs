@@ -33,17 +33,17 @@ Options:
   --date <YYYY-MM-DD>      the release date in the heading (default: today; needs --version-label)
   --include-internal       also list internal commits, under Internal
   --write <file>           add the section to this changelog file above the older releases
-  --threshold <p>          confidence needed to place a commit, above 0.5 and up to 1 (default ${DEFAULT_THRESHOLD})
-  --batch <n>              commits per request, 1 to ${MAX_BATCH} (default ${DEFAULT_BATCH})
-  --timeout <seconds>      time limit for each request (default ${DEFAULT_TIMEOUT_SECONDS})
+  --threshold <p>          confidence needed to place a commit, above 0.5 and up to 1 (default: ${DEFAULT_THRESHOLD})
+  --batch <n>              commits per request, 1 to ${MAX_BATCH} (default: ${DEFAULT_BATCH})
+  --timeout <seconds>      time limit for each request (default: ${DEFAULT_TIMEOUT_SECONDS})
   --json                   print JSON instead of the report
   --dry-run                print the commits, the questions and a token estimate; send and write nothing
   -h, --help               show this help
   -v, --version            show the version
 
 Environment:
-  TYPESAFE_API_KEY         your TypeSafe API key (needed when a commit has no conventional-commit prefix)
-  TYPESAFE_MODEL           the model to use (default ${DEFAULT_MODEL})
+  TYPESAFE_API_KEY         your TypeSafe API key (needed when Jev is asked about a commit)
+  TYPESAFE_MODEL           the model to use (default: ${DEFAULT_MODEL})
 
 Exit codes: 0 every commit placed, 1 at least one commit to review, 2 error.
 `;
@@ -148,6 +148,8 @@ export async function main(argv, io = {}) {
     now = () => new Date(),
   } = io;
   const write = (stream, text) => stream.write(text.endsWith("\n") ? text : `${text}\n`);
+  // True while the progress line on a terminal waits for its line break, so an error starts on a line of its own.
+  let progressOpen = false;
   try {
     const options = parseOptions(argv, now);
     if (options.help || options.version) {
@@ -184,12 +186,15 @@ export async function main(argv, io = {}) {
     if (plan.requests.length && !apiKey) {
       throw new UserError(
         `TYPESAFE_API_KEY is not set, and Jev has to be asked about ${plan.asked} ${plan.asked === 1 ? "commit" : "commits"} ` +
-          "without a conventional-commit prefix. Get a key at https://typesafe.ai and export it first, or use --dry-run " +
-          "to see what would be sent.",
+          "not placed by a conventional-commit prefix. Get a key at https://typesafe.ai and export it first, or use " +
+          "--dry-run to see what would be sent.",
       );
     }
     const progress = stderr.isTTY
-      ? (done, total) => stderr.write(`\rasked ${done} of ${total} requests${done === total ? "\n" : ""}`)
+      ? (done, total) => {
+          progressOpen = done < total;
+          stderr.write(`\rasked ${done} of ${total} ${total === 1 ? "request" : "requests"}${progressOpen ? "" : "\n"}`);
+        }
       : undefined;
     const result = await runPlan(plan, {
       threshold: options.threshold,
@@ -205,6 +210,7 @@ export async function main(argv, io = {}) {
     write(stdout, options.json ? JSON.stringify(toJson(result, outcome), null, 2) : formatReport(result, outcome));
     return result.summary.review > 0 ? 1 : 0;
   } catch (error) {
+    if (progressOpen) stderr.write("\n");
     const known = error instanceof UserError || error instanceof JevError;
     write(stderr, `commit-changelog: ${known ? error.message : `unexpected error: ${error?.message ?? error}`}`);
     return 2;
