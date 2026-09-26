@@ -8,9 +8,9 @@ conventional-changelog, release-please and semantic-release sort commits by a pr
 leave out commits without one. Most repositories have plain messages ("Stop the CSV export from dropping the last
 row"), so their changelogs are still written by hand. Matching words like "fix" or "add" with regular expressions
 misplaces a message like that one. A text-generating model can sort it, but it rewrites the lines, can drop or
-invent entries, and gives no measure of how sure it is. commit-changelog asks two narrow questions per commit and
-gets probabilities back: code puts each commit's first line, unchanged, in a section, and the commits Jev is unsure
-of go to a review list instead of the changelog.
+invent entries, and gives no measure of how sure it is. commit-changelog asks TypeSafe's Jev model two narrow
+questions per commit and gets probabilities back: code puts each commit's first line, unchanged, in a section, and
+the commits Jev is unsure of go to a review list instead of the changelog.
 
 ## How it uses Jev
 
@@ -97,7 +97,7 @@ commit-changelog --threshold 0.9                               # stricter: more 
 | `--write <file>`         | off              | Add the section to this changelog file (see below).                                            |
 | `--threshold <p>`        | `0.8`            | Confidence needed to place a commit. Above 0.5, at most 1.                                     |
 | `--batch <n>`            | `20`             | Commits per request, 1 to 50.                                                                  |
-| `--timeout <seconds>`    | `10`             | Time limit for each request. Rate limits (429) and overload (529) are retried three times.     |
+| `--timeout <seconds>`    | `10`             | Time limit for each request. Rate limits (429), overload (529), timeouts and network errors are retried three times. |
 | `--json`                 | off              | Print JSON: the range, the section, and every commit with its outcome and probabilities.       |
 | `--dry-run`              | off              | Print how each commit would be placed, one commit's questions and the token estimate. Needs no key and writes nothing. |
 
@@ -105,8 +105,8 @@ Without `--from`, the range starts after the nearest tag reachable from `--to`. 
 (you tagged the release already), it starts after the tag before, so the range is that release. Without any tag it
 covers every commit up to `--to`. Merge commits are skipped.
 
-Environment: `TYPESAFE_API_KEY` (needed only when a commit has no conventional-commit prefix, and not for
-`--dry-run`) and `TYPESAFE_MODEL` (default `jev-latest`).
+Environment: `TYPESAFE_API_KEY` (needed only when Jev is asked about a commit, and not for `--dry-run`) and
+`TYPESAFE_MODEL` (default `jev-latest`).
 
 Exit codes: `0` when every commit was placed, `1` when at least one is in review, so a release job can stop for a
 person, and `2` on an error.
@@ -116,8 +116,9 @@ person, and `2` on an error.
 `--write` adds the section to the file and changes nothing else in it. The section goes above the newest release
 heading, below an `[Unreleased]` section at the top of the file, or at the end of a file without release headings.
 Line endings are kept. A missing file is created with a `# Changelog` title and one line about the format. When the
-file already has a section for the same version, the tool stops with exit code 2 before anything is sent to
-TypeSafe, and nothing is written. Commits in review are not written; add them by hand if they belong.
+file already has a section for the same version, or the folder for a new file does not exist, the tool stops with
+exit code 2 before anything is sent to TypeSafe, and nothing is written. Commits in review are not written; add them
+by hand if they belong.
 
 ## Example
 
@@ -179,19 +180,20 @@ in `examples/dry-run.txt`.
 
 ## What leaves your machine
 
-Only when you run it with a key and without `--dry-run`, only for commits without a conventional-commit prefix, and
-only to `https://api.typesafe.ai/v1/systemone`:
+Only when you run it with a key and without `--dry-run`, only for the commits Jev is asked about, and only to
+`https://api.typesafe.ai/v1/systemone`:
 
-- each such commit's first line, and the rest of its message up to 1,200 characters, with trailer lines that carry
-  an email address (`Signed-off-by:` and similar) removed and any other email address replaced by `[email]`;
+- each such commit's first line, and the rest of its message up to 1,200 characters, with trailer lines that name a
+  person by address (`Signed-off-by: Name <name@example.com>` and similar) removed and any other email address
+  replaced by `[email]`;
 - the names of up to 20 files the commit changed, and how many more it changed;
 - the fixed question text, question ids such as `c3_section`, and the model name;
 - your API key, in the `Authorization` header.
 
 Commit hashes, authors, dates, diffs, file contents, tag and branch names and the repository path are not sent.
-Commits with a conventional-commit prefix are not sent at all. git runs on your machine with read-only commands
-(`rev-parse`, `describe` and `log`). The tool writes only the file you name with `--write`, and makes no other
-network requests, for telemetry, updates or anything else.
+Commits placed by their conventional-commit prefix are not sent at all. git runs on your machine with read-only
+commands (`rev-parse`, `describe` and `log`). The tool writes only the file you name with `--write`, and makes no
+other network requests, for telemetry, updates or anything else.
 
 ## Limits
 
@@ -216,8 +218,8 @@ network requests, for telemetry, updates or anything else.
 
 The input tokens of a request are its state (the first line, message body and changed file names of each commit
 sent) and its questions. The two questions add about 400 tokens for every commit sent, so most of the input is the
-questions. Commits with a conventional-commit prefix are never sent, so they add no tokens. By the tool's own
-estimate (four characters per token):
+questions. Commits placed by their conventional-commit prefix are never sent, so they add no tokens. By the tool's
+own estimate (four characters per token):
 
 | Run                                                     | Requests | Input tokens   |
 | ------------------------------------------------------- | -------- | -------------- |
