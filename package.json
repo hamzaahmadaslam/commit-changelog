@@ -1,5 +1,5 @@
 {
-  "name": "commit-changelog",
+  "name": "@hamzaahmadaslam/commit-changelog",
   "version": "1.0.0",
   "description": "Turns free-form git commits into a Keep a Changelog section: each commit's own first line, placed by its conventional-commit prefix or by TypeSafe's Jev model, with unsure commits listed for review.",
   "type": "module",
@@ -32,8 +32,11 @@
     "type": "git",
     "url": "git+https://github.com/hamzaahmadaslam/commit-changelog.git"
   },
-  "homepage": "https://github.com/hamzaahmadaslam/commit-changelog#readme",
+  "homepage": "https://hamzaahmadaslam.com/open-source/commit-changelog",
   "bugs": {
     "url": "https://github.com/hamzaahmadaslam/commit-changelog/issues"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

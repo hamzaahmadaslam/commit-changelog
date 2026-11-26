@@ -65,7 +65,7 @@ where it goes. The report prints the probabilities next to every commit in revie
 Needs Node.js 20 or later and git.
 
 ```sh
-npm install -g github:hamzaahmadaslam/commit-changelog
+npm install -g @hamzaahmadaslam/commit-changelog
 ```
 
 ## Usage
